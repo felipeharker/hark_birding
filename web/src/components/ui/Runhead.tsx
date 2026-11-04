@@ -2,7 +2,7 @@ import { SITE_NAV, SITE_OWNER, SITE_ROOT } from '@/lib/siteConfig';
 
 /**
  * The running head: the line across the top of every page — the owner's
- * name, then Portfolio and the pages of the portfolio's Birding section,
+ * name, then Portfolio and the pages of the portfolio's Personal section,
  * this report bracketed as current. The same links end every page in
  * <Colophon>, so a reader can move on from either end of a page.
  *
