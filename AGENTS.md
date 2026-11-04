@@ -40,7 +40,7 @@ decision log and the roadmap for all four live in
    `rel="noopener noreferrer"`.
 7. **Text.** Plain language; headings in Title Case, never numbered. Every
    page opens with `<Runhead>` and ends with `<Colophon>`, both
-   Portfolio · Ornithology Report · Dove Habitat (`SITE_NAV`), with no back
+   Portfolio · Ornithology Report · Dove Habitat · Charmera (`SITE_NAV`), with no back
    link.
 8. **Third-party material** — field guides, papers — never goes in the
    repository; it stays in `notebook/`.

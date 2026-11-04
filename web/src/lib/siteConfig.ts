@@ -45,8 +45,8 @@ export const ABSTRACT =
 
 /**
  * Off-site addresses used in more than one place — the repository URL alone
- * appears in the reference list and the colophon. The Dove Habitat site, the
- * other project in the portfolio's Birding section, is linked from the
+ * appears in the reference list and the colophon. The Dove Habitat site,
+ * another project in the portfolio's Personal section, is linked from the
  * reference list and from SITE_NAV.
  */
 export const SITE_LINKS = {
@@ -60,7 +60,7 @@ export const SITE_LINKS = {
 
 /**
  * The running head at the top of every page (Runhead) and the site links at
- * its foot (Colophon): Portfolio, then the pages of the portfolio's Birding
+ * its foot (Colophon): Portfolio, then the pages of the portfolio's Personal
  * section, in the order of NAV in tools/site.mjs. Every page carries the
  * same links, a checklist as much as the front page. This report is the root
  * of its own site, so its own link is `/`; the others are absolute, written
@@ -70,6 +70,7 @@ export const SITE_NAV = [
   { name: 'Portfolio', url: 'https://felipeharker.org/' },
   { name: 'Ornithology Report', url: '/', current: true },
   { name: 'Dove Habitat', url: 'https://dove.felipeharker.org/' },
+  { name: 'Charmera', url: 'https://charmera.felipeharker.org/' },
 ] as const;
 
 /** The name that leads the site links. */
@@ -85,7 +86,7 @@ export const SITE_ROOT = 'https://felipeharker.org/';
 /** The design standard every site in the family follows, served by hark_web. */
 export const STANDARDS_URL = 'https://felipeharker.org/standards/';
 
-/** The sites a link opens in the same tab from: the rest of the family, Dove Habitat among them. */
+/** The sites a link opens in the same tab from: the rest of the family, Dove Habitat and Charmera among them. */
 const FAMILY_ORIGINS = new Set(
   [...SITE_NAV.map((site) => site.url), SITE_ROOT, STANDARDS_URL]
     .filter((url) => url.startsWith('http'))

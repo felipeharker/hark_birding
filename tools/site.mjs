@@ -26,6 +26,7 @@ export const NAV = [
   { name: 'Portfolio', url: 'https://felipeharker.org/' },
   { name: 'Ornithology Report', url: SITE.url },
   { name: 'Dove Habitat', url: 'https://dove.felipeharker.org/' },
+  { name: 'Charmera', url: 'https://charmera.felipeharker.org/' },
 ];
 
 export const STYLESHEET = 'https://felipeharker.org/standards/hark.css';
