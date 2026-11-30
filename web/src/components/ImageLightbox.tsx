@@ -3,7 +3,11 @@
 import { useCallback, useState, useEffect } from 'react';
 import { EbirdMediaObservation } from '../lib/parseEbird';
 import { CloseIcon, ArrowLeftIcon, ArrowRightIcon } from './ui/Icons';
-import { mediaAssetUrl } from './ui/MediaGrid';
+import Link from 'next/link';
+import { formatDate } from '@/lib/formatDate';
+import { formatTime } from '@/lib/report';
+import { externalLinkProps } from '@/lib/siteConfig';
+import { mediaAssetUrl, mediaPageUrl } from './ui/MediaGrid';
 
 interface ImageLightboxProps {
   mediaList: EbirdMediaObservation[];
@@ -95,10 +99,21 @@ export default function ImageLightbox({ mediaList, initialIndex, onClose }: Imag
           </p>
           <p className="meta">
             {currentMedia.Locality && `${currentMedia.Locality} · `}
-            {currentMedia.Date} {currentMedia.Time} · By {currentMedia.Recordist}
+            {formatDate(currentMedia.Date)} {formatTime(currentMedia.Time)} · By {currentMedia.Recordist}
+          </p>
+          <p className="meta lightbox-links">
+            {currentMedia.eBirdChecklistID && (
+              <Link href={`/checklist/${currentMedia.eBirdChecklistID}`}>Checklist Report →</Link>
+            )}
+            <a
+              href={mediaPageUrl(currentMedia.MLCatalogNumber)}
+              {...externalLinkProps(mediaPageUrl(currentMedia.MLCatalogNumber))}
+            >
+              Macaulay Library ML{currentMedia.MLCatalogNumber}
+            </a>
           </p>
           <p className="index">
-            Image {currentIndex + 1} of {mediaList.length} · ML Catalog #{currentMedia.MLCatalogNumber}
+            Image {currentIndex + 1} of {mediaList.length}
           </p>
         </div>
       </div>

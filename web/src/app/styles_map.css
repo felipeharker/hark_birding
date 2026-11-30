@@ -37,8 +37,11 @@
    ========================================================================= */
 
 :root {
-  --map-height: 540px;                             /* frame height on desktop */
-  --map-height-small: 300px;                       /* … and on narrow screens */
+  --map-height: 460px;                             /* above the list, mid-width */
+  --map-height-small: 320px;                       /* … and on a phone */
+  /* Beside the list it fills the window, less a margin above and below, up
+     to a height past which it only shows more ocean. */
+  --map-height-beside: min(calc(100svh - 2 * var(--space-4)), 760px);
   --map-border: 1px solid var(--color-rule);       /* frame around the canvas */
   --map-radius: var(--radius-md);                  /* square, like every frame */
 
@@ -47,6 +50,7 @@
   --map-pin-color: var(--color-text-mute);         /* unselected pin */
   --map-pin-color-selected: var(--color-accent);   /* selected pin */
   --map-pin-opacity-hover: 0.75;
+  --map-pin-color-hovered: var(--color-text);      /* pin whose row is pointed at */
 
   --map-control-bg: var(--color-bg);
   --map-control-border: var(--color-rule);
@@ -70,12 +74,9 @@
   overflow: hidden;   /* clips the canvas to the frame */
 }
 
-/* The map leads its section, so it takes the whole width of the page on a
-   row of its own under the section's label (hark.css section 6). */
-.section > .map-frame {
-  grid-column: full;
-  margin-top: var(--space-5);
-}
+/* Beside the location list (styles_primary.css section 4) it is as tall as
+   the window allows, since it stays in view while the list scrolls. */
+.atlas-map .map-frame { height: var(--map-height-beside); }
 
 /* react-map-gl renders its own wrapper div inside; make it fill the frame. */
 .map-frame > div { width: 100%; height: 100%; }
@@ -109,18 +110,73 @@
   outline-offset: 2px;
 }
 
-/* The selected pin turns from grey to ink, grows, and lifts above its
-   neighbours. */
+/* A pin whose row the pointer is over turns ink, so the list can be read
+   against the map without clicking. */
+.map-pin[data-hovered='true'] { color: var(--map-pin-color-hovered); opacity: 1; }
+
+/* The selected pin turns from grey to ink and grows. */
 .map-pin[data-selected='true'] {
   color: var(--map-pin-color-selected);
   transform: scale(var(--map-pin-scale-selected));
-  position: relative;
-  z-index: 10;
 }
+
+/* Pins overlap where places are close; the one pointed at and the chosen one
+   lift above their neighbours. The stacking belongs to MapLibre's marker
+   element, which react-map-gl's <Marker className> names. */
+.map-marker--hovered { z-index: 2; }
+.map-marker--selected { z-index: 3; }
 
 
 /* ============================================================================
-   4. MAPLIBRE CHROME
+   4. LABELS AND THE RESET BUTTON
+   A pin's label — its name, and its place and counts — is a MapLibre popup
+   with no close button: the chosen pin keeps one, and a pin pointed at, on
+   the map or in the list, shows one while the pointer stays. "All
+   locations" clears the choice and frames every pin.
+   ========================================================================= */
+
+.maplibregl-popup.map-label {
+  z-index: 4;
+  pointer-events: none;             /* never between the pointer and a pin */
+}
+
+.map-label .maplibregl-popup-content { padding: var(--space-2) var(--space-3); }
+
+.map-label-name {
+  display: block;
+  font-size: var(--size-caption);
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.map-label--selected .map-label-name { font-weight: var(--weight-medium); }
+
+.map-label-meta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  color: var(--color-text-mute);
+}
+
+/* The popup's pointer is drawn in the content's colour; the hairline round
+   the content does not continue onto it, and at this size need not. */
+
+.map-reset {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 5;
+}
+
+/* On the map the button needs a ground, or the basemap shows through its
+   letters; hovered, it fills with ink as every .btn does. */
+.map-reset:not(:hover) { background: var(--color-bg); }
+
+
+/* ============================================================================
+   5. MAPLIBRE CHROME
    MapLibre injects its own widgets with fixed class names. These overrides
    bring them in line with the rest of the page: the site's own corner radius,
    hairline borders, no drop shadows, and the monospace face for attribution.
@@ -149,7 +205,7 @@
 .maplibregl-ctrl-group button + button { border-top: 1px solid var(--map-control-border); }
 .maplibregl-ctrl-group button:hover { background: var(--color-surface); }
 
-/* Popups, if any are added later. */
+/* Popups: the pins' labels (section 4). */
 .maplibregl-popup-content {
   font-family: var(--font-body);
   background: var(--map-control-bg);
@@ -163,16 +219,26 @@
    of the frame border, which already reads as the map's edge. */
 .maplibregl-canvas:focus { outline: none; }
 
+/* "Use Ctrl + scroll to zoom the map": the cooperative-gestures notice, shown
+   when the wheel scrolls the page past the map. In the body face. */
+.maplibregl-cooperative-gesture-screen {
+  font-family: var(--font-body);
+  font-size: var(--size-table);
+}
+
 
 /* ============================================================================
-   5. RESPONSIVE
+   6. RESPONSIVE
    ========================================================================= */
 
-@media (max-width: 860px) {
-  /* The section's label now sits above the map, with room of its own. */
-  .section > .map-frame { margin-top: 0; }
+/* Above the list rather than beside it (styles_primary.css section 9), the
+   map is a fixed height again: tall enough to pick a pin, short enough to
+   leave the list on screen. */
+@media (max-width: 1080px) {
+  .atlas-map .map-frame { height: var(--map-height); }
 }
 
 @media (max-width: 640px) {
-  .map-frame { height: var(--map-height-small); }
+  .map-frame,
+  .atlas-map .map-frame { height: var(--map-height-small); }
 }

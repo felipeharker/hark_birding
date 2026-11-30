@@ -42,7 +42,7 @@ CSV/Markdown need a page refresh in dev, or a rebuild for production.
 | A field note | `web/field-notes/field-note-<N>.md` |
 | The title, abstract, or an off-site link | `web/src/lib/siteConfig.ts` |
 | The accent color, or any color, font, size, or spacing | `web/standards/site/hark.css` in `hark_web`, the standard (§4) |
-| The location index, media, field notes, nav bar | `web/src/app/styles_primary.css` |
+| The location list, species table, media, field notes | `web/src/app/styles_primary.css` |
 | Anything about the map's appearance | `web/src/app/styles_map.css` |
 | Section names/order, reference links | `web/src/components/HomeDocument.tsx` |
 
@@ -52,9 +52,10 @@ CSV/Markdown need a page refresh in dev, or a rebuild for production.
 
 - **Location:** `observation-data/` (repo root, *not* inside `web/`).
 - **Files:** `ebird-data-latest.csv` (observations — powers the map, the
-  location index, species tables, and checklist pages) and
-  `ebird-media-latest.csv` (photo metadata — powers the Media section and the
-  lightboxes).
+  location list, the species table, the masthead's totals and the checklist
+  pages) and `ebird-media-latest.csv` (photo metadata — powers the Media
+  section, each location's photos, the species thumbnails and the
+  lightboxes). Every figure is computed from them in `web/src/lib/report.ts`.
 - **How to update:** export fresh data from eBird / the Macaulay Library and
   overwrite these two files, keeping the names. Rebuild and the whole site
   follows.
@@ -149,18 +150,20 @@ numbered so you can find a rule; nothing the *reader* sees is numbered.)
 
 ### `web/src/app/styles_primary.css` — this site's own components
 
-The parts of the site no other felipeharker.org site has: the note under the
-map, scientific names, the location index, media grids and the lightbox, field
-notes, the checklist record, and the nav bar on interior pages. Every rule
-reads the tokens from `hark.css`.
+The parts of the site no other felipeharker.org site has: the filter and sort
+line over a list, scientific names, the map-beside-the-list layout and an
+opened location, media grids and the lightbox, the species table, field notes,
+and the checklist record. Every rule reads the tokens from `hark.css`.
 
 **Rule of thumb:** if you're about to write a pixel value or a hex color into a
 rule, check whether a token already exists for it.
 
 ### `web/src/app/styles_map.css`
 
-The map's frame, its pins, and MapLibre's own controls. Its tokens cover map
-height, pin size, and pin colors (which default to the site accent).
+The map's frame, its pins, the labels on them, the "All locations" button and
+MapLibre's own controls. Its tokens cover map height (beside the list, above
+it, and on a phone), pin size, and pin colors (which default to the site
+accent).
 
 **One important limit,** explained at the top of that file: a MapLibre map has
 two layers of appearance and only one of them is CSS. The **basemap** — roads,
@@ -226,28 +229,41 @@ by the build instead of silently falling back to a default.
   Dove Habitat site) live in `web/src/lib/siteConfig.ts`, so each is written
   once.
 
-## 7. Collapsible rows
+## 7. Locations, Species and Media
 
-Locations and Media are the same list twice: the section itself stays open and
-lists every place once, and each place is a row that opens in place. Both are
-the browser's native `<details>`/`<summary>` element.
+**Locations** (`web/src/components/LocationIndex.tsx`, with the map in
+`Map.tsx`) puts the map and the list of every site side by side. On a wide
+screen the map sits under the section label and stays in view while the list
+scrolls; below 1080px it moves above the list.
 
-- **Locations** lists every site you have recorded, busiest first. Opening a row
-  shows that site's place and observation count, its checklists, and every
-  species seen there. Only one location is open at a time, because a row can
-  also be opened from outside itself — by arriving at a `?locationId=…` URL, or
-  by clicking a pin on the map. That is the one place where React tracks an open
-  state (`selectedLocationId`) rather than leaving it to the browser, and it is
-  also why the open row's name is set in the accent colour: the map pin and the
-  row have to agree about which location is current.
-- **Media** lists every place you have photographed birds, most recently
-  visited first. Opening a row shows that place's photos, kept apart by the
-  visit they came from: one block per checklist, each with its date, a link to
-  its checklist report, and its own grid. Nothing outside a media row can open
-  it, so the browser handles those on its own.
+- **A closed row** is the browser's native `<details>`/`<summary>`, and its
+  summary already reads as a record: place, last visit, checklists, species,
+  photos. Filter by name or place; sort by **Latest** visit (the default),
+  **A–Z**, **Place** (grouped under county and state — eBird's export has no
+  city) or **Most species**. One click each; the open row stays open.
+- **Hovering** a row or a pin labels that pin on the map with the place's name
+  and counts.
+- **Opening a row** — from the list, from its pin, from a species' "Seen at"
+  link, or by arriving at a `?locationId=…` address — flies the map to it and
+  shows its figures (checklists, species, time birding, photos, first and last
+  visit), its photos, the species recorded there (most often recorded first,
+  with "3 of 5" checklists) and its checklists. Only one location is open at a
+  time, so React tracks the selection (`selection` in `HomeDocument.tsx`)
+  rather than leaving it to the browser; the address follows it.
+  **All locations** on the map clears it.
 
-The "Show" / "Hide" labels are both present in the markup; CSS decides which is
-visible (`.disclosure-hint` in §11 of `hark.css`).
+**Species** (`web/src/components/SpeciesIndex.tsx`) is one table row per
+species: a thumbnail where there is a photo (it opens them all), the places it
+was seen (each opens that location), its checklist count and when it was last
+seen. Sort by **Taxonomic** order (the default), **A–Z**, **Most recorded** or
+**Latest**; the first 25 rows show until "Show all", and a filter shows every
+match.
+
+**Media** is one gallery of every photo, newest first, each captioned with its
+species, date and place. The first 24 show until "Show all".
+
+The "Show" / "Hide" labels on a row are both present in the markup; CSS
+decides which is visible (`.disclosure-hint` in §11 of `hark.css`).
 
 ## 8. Checklist pages
 
@@ -256,20 +272,24 @@ visible (`.disclosure-hint` in §11 of `hark.css`).
 
 One static page is generated per submission ID found in the observation CSV.
 The masthead shows the location, place, date and time; the `record` list below
-it shows protocol, effort, observers, and any checklist comments — rows with no
-data are omitted rather than rendered empty. A checklist with photos gets a
-"View Media" toggle.
+it shows what was recorded, protocol, effort, observers, any checklist
+comments, a link to the location on the report's map and the checklist on
+eBird — rows with no data are omitted rather than rendered empty. The species
+table follows, with a "Photo" link beside each species photographed, then the
+checklist's photos.
 
 ## 9. Media and the lightbox
 
-- **Grid:** `web/src/components/ui/MediaGrid.tsx`. Thumbnail size and columns
-  come from `.media-grid` in §6 of `styles_primary.css`.
+- **Grid:** `web/src/components/ui/MediaGrid.tsx`. Columns come from
+  `.media-grid` in §5 of `styles_primary.css`; thumbnails are fetched at 480px
+  (320px for the small ones), the lightbox at 1200px.
 - **Images** are loaded directly from the Macaulay Library CDN by catalog
   number — there are no image files in this repository. The URL is built by
   `mediaAssetUrl()` in `MediaGrid.tsx`.
 - **Lightbox:** `web/src/components/ImageLightbox.tsx`. Escape closes it; arrow
-  keys page through the set — the set being the grid you clicked in, so a
-  location visited twice pages through one visit at a time.
+  keys page through the set — the set being what you clicked in: a location's
+  photos, a species' photos, a checklist's, or the whole gallery. Its caption
+  links the checklist report and the photo's Macaulay Library page.
 
 ## 10. Design standards
 
