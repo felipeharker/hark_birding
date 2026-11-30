@@ -65,6 +65,10 @@ Render publishes `out/`.
   time. A closed row's summary carries its recorded values (`meta` on
   `<Disclosure>`), so the list can be compared without opening anything.
   Opening a row never reorders the list.
+- **The homepage is pre-rendered in full.** It reads `?locationId=` with
+  `useSyncExternalStore` (`useAddressLocationId` in `HomeDocument.tsx`), not
+  Next's `useSearchParams`, which under a static export serves a Suspense
+  fallback — the page was "Loading…" until its script ran.
 - **Figures come from `src/lib/report.ts`.** Per-location and per-species
   summaries, the masthead's totals and the time helpers are pure functions
   of the parsed rows, safe in client components. Compute a new figure there,
