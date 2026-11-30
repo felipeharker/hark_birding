@@ -133,18 +133,35 @@ export default function LocationIndex({
   // heading would otherwise leave the window — which happens when the row
   // that closed was above the one that opened. The frame's delay lets the row
   // open first.
+  //
+  // Arriving at a ?locationId= address, the page is already drawn (it is
+  // pre-rendered) and the selection comes in as it hydrates — before the
+  // browser has finished loading and set its own scroll position, which
+  // would undo ours. So that scroll waits for the load event, and jumps
+  // rather than glides: the reader asked for this place, not for a tour of
+  // the page above it.
   useEffect(() => {
     if (!selection?.id) return;
     const { id, source } = selection;
-    const frame = requestAnimationFrame(() => {
-      const summary = rowRefs.current[id]?.querySelector('summary');
-      if (!summary) return;
-      const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth';
-      summary.scrollIntoView({ behavior, block: source === 'list' ? 'nearest' : 'start' });
-    });
-    return () => cancelAnimationFrame(frame);
+    let frame = 0;
+    const scroll = () => {
+      frame = requestAnimationFrame(() => {
+        const summary = rowRefs.current[id]?.querySelector('summary');
+        if (!summary) return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        summary.scrollIntoView({
+          behavior: reduced || source === 'address' ? 'instant' : 'smooth',
+          block: source === 'list' ? 'nearest' : 'start',
+        });
+      });
+    };
+    const waitForLoad = source === 'address' && document.readyState !== 'complete';
+    if (waitForLoad) window.addEventListener('load', scroll, { once: true });
+    else scroll();
+    return () => {
+      window.removeEventListener('load', scroll);
+      cancelAnimationFrame(frame);
+    };
   }, [selection]);
 
   // A row reports its own open state, and the browser fires that event for

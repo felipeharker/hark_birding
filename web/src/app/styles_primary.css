@@ -183,8 +183,9 @@
   min-width: 0;
 }
 
-/* A row brought into view lands a little below the window's top edge. */
-.location-list .disclosure { scroll-margin-top: var(--space-4); }
+/* A row brought into view lands a little below the window's top edge. Its
+   summary is what is scrolled to, so the margin goes there. */
+.location-list .disclosure > summary { scroll-margin-top: var(--space-4); }
 
 /* The open row's title takes the accent and the medium weight, which here
    mean "selected" rather than merely "open": a location is also chosen from

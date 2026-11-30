@@ -31,8 +31,7 @@
  * here.
  */
 
-import React, { useState, useMemo, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useState, useMemo, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { EbirdObservation, EbirdMediaObservation } from '@/lib/parseEbird';
@@ -111,13 +110,40 @@ const REFERENCES = [
   },
 ];
 
-function HomeDocumentInner({ data, mediaData, fieldNotes }: HomeDocumentProps) {
-  const searchParams = useSearchParams();
-  const initialLocationId = searchParams.get('locationId');
+/**
+ * The ?locationId= a reader arrived with, read straight from the address.
+ *
+ * Not Next's useSearchParams: under a static export that hook makes the page
+ * render nothing at build time but a Suspense fallback, so the served HTML
+ * was "Loading…" until the script ran. useSyncExternalStore renders the page
+ * in full with no selection (the server snapshot), then picks up the address
+ * as it hydrates, with no mismatch. Selecting afterwards rewrites the address
+ * with replaceState, which fires no event; by then the selection state below
+ * has taken over, so nothing needs to.
+ */
+function subscribeToAddress(onChange: () => void) {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+}
 
-  const [selection, setSelection] = useState<Selection | null>(
-    initialLocationId ? { id: initialLocationId, source: 'address' } : null
+function useAddressLocationId(): string | null {
+  return useSyncExternalStore(
+    subscribeToAddress,
+    () => new URLSearchParams(window.location.search).get('locationId'),
+    () => null
   );
+}
+
+export default function HomeDocument({ data, mediaData, fieldNotes }: HomeDocumentProps) {
+  const addressLocationId = useAddressLocationId();
+  const addressSelection = useMemo<Selection | null>(
+    () => (addressLocationId ? { id: addressLocationId, source: 'address' } : null),
+    [addressLocationId]
+  );
+
+  // A choice made on the page, once there is one, wins over the address.
+  const [chosen, setSelection] = useState<Selection | null>(null);
+  const selection = chosen ?? addressSelection;
   const [lightbox, setLightbox] = useState<{ items: EbirdMediaObservation[]; index: number } | null>(null);
   const [allMedia, setAllMedia] = useState(false);
 
@@ -319,14 +345,5 @@ function HomeDocumentInner({ data, mediaData, fieldNotes }: HomeDocumentProps) {
         />
       )}
     </article>
-  );
-}
-
-export default function HomeDocument(props: HomeDocumentProps) {
-  // useSearchParams needs a Suspense boundary during static export.
-  return (
-    <Suspense fallback={<div className="doc empty">Loading…</div>}>
-      <HomeDocumentInner {...props} />
-    </Suspense>
   );
 }
