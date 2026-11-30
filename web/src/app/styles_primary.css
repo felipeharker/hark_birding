@@ -17,13 +17,14 @@
 
    HOW THIS FILE IS ORGANISED
       1.  Tokens ................... the colours only this site uses
-      2.  Map selection ............ the note under the map once a pin is chosen
+      2.  Index tools .............. filter, sort switch and count over a list
       3.  Scientific names ......... italic mono, wherever a species is named
-      4.  Location index ........... the list of sites and an opened site
+      4.  Location index ........... the map beside the list; an opened site
       5.  Media .................... photo grids and the fullscreen lightbox
-      6.  Field notes .............. rendered Markdown trip reports
-      7.  Checklist record ......... the facts under a checklist's masthead
-      8.  Responsive ............... narrow-screen overrides
+      6.  Species index ............ every species, with thumbnails and places
+      7.  Field notes .............. rendered Markdown trip reports
+      8.  Checklist record ......... the facts under a checklist's masthead
+      9.  Responsive ............... narrow-screen overrides
 
    The bar across the top of every page is the shared running head
    (hark.css section 17), rendered once by src/app/layout.tsx.
@@ -40,25 +41,100 @@
 
 
 /* ============================================================================
-   2. MAP SELECTION
-   Appears under the map once a pin is chosen. It belongs to the Map section,
-   so it is separated by whitespace and a faint rule, not a section divider.
+   2. INDEX TOOLS
+   The line over a long list: a filter, the orders it can be read in, and how
+   many rows are showing. Shared by Locations and Species.
    ========================================================================= */
 
-.selected-note {
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-rule);
+.index-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
 }
 
-.selected-note-title {
-  font-size: var(--size-subsection);
+/* The standard's field, set on this line rather than under a heading. */
+.index-tools .field {
+  flex: 1 1 240px;
+  margin-top: 0;
+}
+
+.index-count {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* -- Sort switch -----------------------------------------------------------
+   The standard's design switch (hark.css section 12), for a list: small
+   capitals, the order in force bracketed. Every order is one click. */
+
+.sort-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--size-label);
   font-weight: var(--weight-medium);
-  letter-spacing: var(--track-tight);
-  margin: var(--space-1) 0 var(--space-2);
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
-.selected-note-link { margin: var(--space-3) 0 0; font-size: var(--size-table); }
+.sort-switch-label { color: var(--color-text-mute); }
+
+.sort-switch button {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--color-text-mute);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.sort-switch button:hover,
+.sort-switch button[aria-pressed='true'] { color: var(--color-text); }
+
+.sort-switch button[aria-pressed='true']::before {
+  content: '[\00a0';
+  content: '[\00a0' / '';
+}
+
+.sort-switch button[aria-pressed='true']::after {
+  content: '\00a0]';
+  content: '\00a0]' / '';
+}
+
+.sort-switch button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* -- Text buttons -----------------------------------------------------------
+   "Show all 54 species", "Photo": an action set as a link, for where a
+   bordered .btn would shout. */
+
+.text-btn {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: 0;
+  font: inherit;
+  font-size: var(--size-caption);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.text-btn:hover { color: var(--color-accent-hover); }
+.text-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* The bordered "Show all" button at the foot of a long list. */
+.show-more { margin: var(--space-5) 0 0; }
 
 
 /* ============================================================================
@@ -77,60 +153,136 @@
 
 /* ============================================================================
    4. LOCATION INDEX
-   One disclosure row per site (hark.css section 11), opening in place to
-   that site's checklists and species. The row is deliberately the same
-   object as a media row, so the two halves of the document read as one list
-   twice. What is here is what only a location row has.
+   The map and the list of sites, side by side on the page's own two columns
+   — the map under the section label, the list in the reading column — so
+   the list lines up with every other block on the page. The map is sticky:
+   it stays in view while the list scrolls past it, and a choice made in
+   either shows in both.
+
+   Each site is a disclosure row (hark.css section 11) whose closed summary
+   already carries its place, last visit and counts.
    ========================================================================= */
 
-.location-list { margin-top: var(--space-5); }
+.section > .atlas {
+  grid-column: full;
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--grid-gap);
+  align-items: start;
+  margin-top: var(--space-5);
+}
+
+.atlas-map {
+  grid-column: label;
+  position: sticky;
+  top: var(--space-4);
+}
+
+.atlas-list {
+  grid-column: content;
+  min-width: 0;
+}
+
+/* A row brought into view lands a little below the window's top edge. */
+.location-list .disclosure { scroll-margin-top: var(--space-4); }
 
 /* The open row's title takes the accent and the medium weight, which here
    mean "selected" rather than merely "open": a location is also chosen from
    the map, and the pin and the row have to agree about which one is
-   current. A media row, which nothing outside it can open, keeps its title
-   as it is. */
+   current. */
 .location-list .disclosure[open] > summary .disclosure-title {
   color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
 
-/* -- Checklist links -------------------------------------------------------
-   A checklist entry is a timestamp and a link, so it is a list: timestamp,
-   then link, hairline between. */
-
-.link-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* A closed row's line of recorded values: place, last visit, counts. */
+.disclosure-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-data);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--color-text-mute);
 }
 
-.link-list li {
+/* Sorted by place, the rows fall under their county and state. */
+.index-group.label {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-6) 0 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-rule-strong);
+  color: var(--color-text);
+}
+
+.index-group.label:first-child { margin-top: 0; }
+
+.index-group-count {
+  font-family: var(--font-mono);
+  color: var(--color-text-mute);
+}
+
+/* -- An open location -------------------------------------------------------
+   Its figures in a strip, then photographs, species and checklists. */
+
+.stat-strip {
   display: grid;
-  grid-template-columns: max-content 1fr;   /* timestamp, then link */
-  align-items: baseline;
-  gap: var(--space-1) var(--space-5);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-rule);
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
 }
 
-/* The first and last entries sit flush with the row's own padding. */
-.link-list li:first-child { padding-top: 0; }
-.link-list li:last-child { padding-bottom: 0; border-bottom: none; }
+.stat-strip dt {
+  font-size: var(--size-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-text-mute);
+}
 
-.link-list a {
+.stat-strip dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
   font-size: var(--size-table);
-  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
-/* Every entry ends in an arrow, so it reads as a link without an underline;
-   the underline is the hover and keyboard-focus state. */
-.link-list a:hover,
-.link-list a:focus-visible { text-decoration: underline; }
+.stat-strip + .detail-group,
+.detail-map-link + .detail-group { margin-top: var(--space-6); }
 
-/* -- Nested species table --------------------------------------------------
-   Ruled at the faint weight only, so it reads as part of the open row rather
-   than as a boxed object dropped inside it. */
+/* "Show on the map": only where the map is above the list (section 9). */
+.detail-map-link { display: none; }
+
+/* A location's photographs: small squares, the last one counting the rest. */
+.thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-2);
+}
+
+.thumb-more {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-table);
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.thumb-more:hover { border-color: var(--color-accent); }
+.thumb-more:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* -- Nested tables ----------------------------------------------------------
+   Ruled at the faint weight only, so they read as part of the open row
+   rather than as boxed objects dropped inside it. */
 
 .table--nested {
   background: transparent;
@@ -142,6 +294,12 @@
 .table--nested td { padding: var(--space-2) var(--space-4) var(--space-2) 0; }
 
 .table--nested tbody tr:last-child > td { border-bottom: none; }
+
+/* A checklist's date is its link; the arrow says so, the underline is the
+   hover. */
+.row-link { text-decoration: none; }
+.row-link:hover,
+.row-link:focus-visible { text-decoration: underline; }
 
 
 /* ============================================================================
@@ -187,13 +345,22 @@
 
 .media-thumb:hover img { transform: scale(1.03); }
 
-/* The caption is the species name alone. */
+/* The caption is the species name, and in the gallery its date and place. */
 .media-figcaption {
   font-size: var(--size-fine);
   color: var(--color-text-mute);
   margin-top: var(--space-2);
   line-height: 1.45;
 }
+
+.media-figcaption-detail {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+}
+
+/* A grid introduced by a caption line. */
+.section-lead + .media-grid { margin-top: var(--space-4); }
 
 /* -- Lightbox ------------------------------------------------------------- */
 
@@ -220,7 +387,7 @@
 
 .lightbox-stage img {
   max-width: 100%;
-  max-height: 78vh;
+  max-height: 74vh;
   object-fit: contain;
   border-radius: var(--radius-sm);
 }
@@ -262,6 +429,13 @@
   opacity: 0.75;
   margin: var(--space-2) 0 0;
 }
+.lightbox-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-5);
+}
+.lightbox-links a { color: inherit; }
 .lightbox-caption .index {
   font-family: var(--font-mono);
   font-size: var(--size-label);
@@ -271,7 +445,80 @@
 
 
 /* ============================================================================
-   6. FIELD NOTES
+   6. SPECIES INDEX
+   One table row per species: a thumbnail where there is a photograph, the
+   names, the places it was seen (each a button that opens that location),
+   how many checklists recorded it, and when last.
+   ========================================================================= */
+
+/* The table takes the whole width of the page, on a row of its own under the
+   section label, like the map and list above it: four columns of names and
+   places need more than the reading column. */
+.section > .species-scroll {
+  grid-column: full;
+  margin-top: var(--space-5);
+}
+
+.species-table { margin-top: 0; }
+
+.species-table th:first-child { width: 34%; }
+
+.species-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* After .media-thumb (section 5), whose full width this narrows. */
+.species-thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* A species with no photograph keeps the thumbnail's room, so every name
+   starts at the same edge. */
+.species-thumb--empty { display: block; }
+
+.species-common,
+.species-name .sci { display: block; }
+
+.place-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--size-caption);
+}
+
+.place-link,
+.place-more {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.place-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.place-link:hover { color: var(--color-accent-hover); }
+
+.place-more { color: var(--color-text-mute); }
+.place-more:hover { color: var(--color-text); }
+
+.place-link:focus-visible,
+.place-more:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+
+/* ============================================================================
+   7. FIELD NOTES
    Rendered from Markdown in web/field-notes/. `.note-body` styles the HTML
    that react-markdown emits, since those elements carry no class names.
    ========================================================================= */
@@ -354,10 +601,10 @@
 
 
 /* ============================================================================
-   7. CHECKLIST RECORD
-   /checklist/[id] — protocol, effort, observers and comments under the
-   masthead. The grid is hark.css's `.facts .facts--data`; this sets it off
-   from the title block above it.
+   8. CHECKLIST RECORD
+   /checklist/[id] — what was recorded, protocol, effort, observers, comments
+   and links under the masthead. The grid is hark.css's `.facts
+   .facts--data`; this sets it off from the title block above it.
    ========================================================================= */
 
 .record {
@@ -366,18 +613,39 @@
   margin-top: var(--space-4);
 }
 
+/* "Photo" beside a species that was photographed on this checklist. */
+.text-btn.photo-link {
+  margin: 0 0 0 var(--space-3);
+  font-size: var(--size-fine);
+}
+
 
 /* ============================================================================
-   8. RESPONSIVE
-   The shared breakpoint, 640px. Type, the page frame, definition grids and
-   tables already respond in hark.css; these are the rules for this site's
-   own components.
+   9. RESPONSIVE
+   The shared breakpoints are 860px and 640px; this site adds 1080px, where
+   the page grid's label column becomes too narrow to hold a useful map
+   beside the location list.
+   Type, the page frame, definition grids and tables already respond in
+   hark.css; these are the rules for this site's own components.
    ========================================================================= */
+
+@media (max-width: 1080px) {
+  /* The map moves above the list, full width, and stops following the
+     scroll: on a narrow window it would cover the rows. */
+  .section > .atlas { grid-template-columns: minmax(0, 1fr); }
+  .atlas-map,
+  .atlas-list { grid-column: 1; }
+  .atlas-map { position: static; }
+  .atlas-list { margin-top: var(--space-5); }
+  .atlas-map { scroll-margin-top: var(--space-4); }
+  .detail-map-link { display: inline-block; }
+}
 
 @media (max-width: 640px) {
   .media-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 
-  /* A checklist entry's timestamp and link stack rather than sharing a line
-     too narrow to hold both. */
-  .link-list li { grid-template-columns: 1fr; }
+  /* The species table keeps its names, places and last sighting; the
+     checklist count goes. */
+  .species-table th:nth-child(3),
+  .species-table td:nth-child(3) { display: none; }
 }

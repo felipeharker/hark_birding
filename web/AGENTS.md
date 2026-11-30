@@ -58,11 +58,19 @@ Render publishes `out/`.
   `formatDate` sits in its own module: client components format dates too.
 - **The field-name maps in `parseEbird.ts` are the only place eBird's column
   headers appear.** Touch them only when eBird changes its export format.
-- **Long lists are lists of native `<details>` rows.** Locations and Media are
-  the same list twice: a section that stays open, one collapsible row per
-  place. Opening is the browser's, not React state — with one exception: a
-  location row's `open` state is controlled, because selecting a map pin has
-  to open it, and only one location is open at a time.
+- **The location list is a list of native `<details>` rows**, beside a sticky
+  map that shares its selection (`LocationIndex.tsx`). A row's `open` state is
+  controlled, because a map pin, a species' "Seen at" link and a
+  `?locationId=` address all open it, and only one location is open at a
+  time. A closed row's summary carries its recorded values (`meta` on
+  `<Disclosure>`), so the list can be compared without opening anything.
+  Opening a row never reorders the list.
+- **Figures come from `src/lib/report.ts`.** Per-location and per-species
+  summaries, the masthead's totals and the time helpers are pure functions
+  of the parsed rows, safe in client components. Compute a new figure there,
+  not in a component.
+- **Species and Media are one table and one gallery**, each showing its first
+  rows until "Show all"; a filter shows every match.
 - **`web/standards/docs/` in `hark_web` states the design language** for
   every site in the family, and https://felipeharker.org/standards/ renders it. Before changing type, color,
   or rules, read it — a change there is a change the whole site follows.

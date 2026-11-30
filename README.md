@@ -41,8 +41,8 @@ coding agents, after [`AGENTS.md`](AGENTS.md).
 
 | Source | What it produces |
 |---|---|
-| `observation-data/ebird-data-latest.csv` | Map pins, the location index, species tables, and one page per checklist. |
-| `observation-data/ebird-media-latest.csv` | The Media section and the photo lightboxes. |
+| `observation-data/ebird-data-latest.csv` | Map pins, the location list, the species table, the masthead's totals, and one page per checklist. |
+| `observation-data/ebird-media-latest.csv` | The Media section, each location's photos, the species thumbnails, and the photo lightboxes. |
 | `web/field-notes/field-note-*.md` | The Field Notes section. |
 | `web/src/lib/siteConfig.ts` | Site title, subtitle, byline, the abstract, the off-site links (the Dove Habitat site among them), and the running head's links (`SITE_NAV`). |
 
@@ -107,10 +107,12 @@ web/
     checklist/[id]/        one static page per submitted checklist
     sitemap.ts             out/sitemap.xml: the report and every checklist page
     robots.ts              out/robots.txt: allow all, and where the sitemap is
-  src/components/        HomeDocument, ChecklistDocument, Map, ImageLightbox
-    ui/                    shared primitives: Runhead, Section, Masthead, Colophon, MediaGrid, Icons
+  src/components/        HomeDocument, LocationIndex (map beside the list), Map,
+                         SpeciesIndex, ChecklistDocument, ImageLightbox
+    ui/                    shared primitives: Runhead, Section, Masthead, Colophon, MediaGrid, SortSwitch, Icons
   src/lib/
     parseEbird.ts          reads both eBird CSVs (server only — it touches the filesystem)
+    report.ts              every figure the pages show, per location and per species (no filesystem)
     parseFieldNotes.ts     reads field-notes/*.md
     siteConfig.ts          title, abstract, off-site links, the running head's links, the site's address
     shareMetadata.ts       a page's canonical address and share card (Open Graph, Twitter)

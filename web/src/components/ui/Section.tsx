@@ -54,6 +54,12 @@ function DisclosureHint() {
 interface DisclosureProps {
   title: string;
   /**
+   * A line of recorded values under the title, shown while the row is closed
+   * too — a location's place, last visit and counts — so the list can be read
+   * and compared without opening anything.
+   */
+  meta?: React.ReactNode;
+  /**
    * Controlled open state. Media groups pass neither prop and are left to the
    * browser. The location list passes both, because a location also opens
    * from outside its own row — a map pin, or a ?locationId= link — and only
@@ -67,7 +73,7 @@ interface DisclosureProps {
 }
 
 /** One collapsible row within a section. */
-export function Disclosure({ title, open, onToggle, ref, children }: DisclosureProps) {
+export function Disclosure({ title, meta, open, onToggle, ref, children }: DisclosureProps) {
   return (
     <details
       className="disclosure"
@@ -80,6 +86,7 @@ export function Disclosure({ title, open, onToggle, ref, children }: DisclosureP
           <span className="disclosure-title">{title}</span>
           <DisclosureHint />
         </span>
+        {meta && <span className="disclosure-summary-meta">{meta}</span>}
       </summary>
       <div className="disclosure-body">{children}</div>
     </details>

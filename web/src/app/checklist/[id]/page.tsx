@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getObservations, getMedia } from '@/lib/parseEbird';
 import { formatDate } from '@/lib/formatDate';
-import { SITE_TITLE } from '@/lib/siteConfig';
+import { plural } from '@/lib/report';
+import { SITE_TITLE, externalLinkProps } from '@/lib/siteConfig';
 import { shareMetadata } from '@/lib/shareMetadata';
 import ChecklistDocument from '@/components/ChecklistDocument';
 import { Masthead } from '@/components/ui/Masthead';
 import { Colophon } from '@/components/ui/Colophon';
+
+/** A checklist's own page on eBird, by its submission ID. */
+const EBIRD_CHECKLIST_URL = 'https://ebird.org/checklist/';
 
 /** One static page per submitted checklist in the observation CSV. */
 export async function generateStaticParams() {
@@ -56,6 +60,11 @@ export default async function ChecklistPage({ params }: { params: Promise<{ id: 
 
   const meta = checklistData[0];
   const place = [meta.County, meta.StateProvince].filter(Boolean).join(', ');
+  const visits = new Set(
+    getObservations()
+      .filter((obs) => obs.LocationID === meta.LocationID)
+      .map((obs) => obs.SubmissionID)
+  ).size;
   const incomplete = meta.AllObsReported === '0';
   // Casual observations record neither duration nor distance; showing the bare
   // units in that case reads as a rendering bug, so the row is omitted.
@@ -73,6 +82,11 @@ export default async function ChecklistPage({ params }: { params: Promise<{ id: 
         dateline={`${place} · ${formatDate(meta.Date)} · ${meta.Time}`}
       >
         <dl className="facts facts--data record">
+          <dt>Recorded</dt>
+          <dd>
+            {plural(checklistData.length, 'species', 'species')}
+            {checklistMedia.length > 0 && ` · ${plural(checklistMedia.length, 'photo')}`}
+          </dd>
           <dt>Protocol</dt>
           <dd>{meta.Protocol}</dd>
           {effort && (
@@ -97,6 +111,20 @@ export default async function ChecklistPage({ params }: { params: Promise<{ id: 
               <dd>{meta.ChecklistComments}</dd>
             </>
           )}
+          <dt>Location</dt>
+          <dd>
+            {/* The report's own row for this place: its map pin, its other
+                visits, every species recorded there. */}
+            <Link href={`/?locationId=${meta.LocationID}`}>
+              {visits > 1 ? `On the map, with its ${visits} checklists →` : 'On the map →'}
+            </Link>
+          </dd>
+          <dt>eBird</dt>
+          <dd>
+            <a href={`${EBIRD_CHECKLIST_URL}${submissionId}`} {...externalLinkProps(`${EBIRD_CHECKLIST_URL}${submissionId}`)}>
+              {submissionId}
+            </a>
+          </dd>
         </dl>
       </Masthead>
 
