@@ -316,7 +316,7 @@ component. The Reference section links to it.
 
 ## Deploying
 
-This report is its own Render static site, `hark-birding`. Push to `main`:
-Render runs `cd web && npm ci && npm run build` and publishes `web/out/`
+This report is its own Cloudflare Worker, `hark-birding`. Push to `main`:
+Cloudflare runs `cd web && npm ci && npm run build` and publishes `web/out/`
 at https://birds.felipeharker.org/. New commits — including new CSV
 data — trigger a rebuild automatically. See the README's Deploying section.

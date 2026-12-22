@@ -2,7 +2,7 @@
  * This site, and the family of sites it belongs to. tools/check.mjs and
  * tools/serve.mjs read this file.
  *
- *   SITE       this repository's site: its address, and the folder Render
+ *   SITE       this repository's site: its address, and the folder Cloudflare
  *              publishes
  *   NAV        the running head and the site links at the foot of every
  *              page: Portfolio, then the pages of this site's section of
@@ -37,7 +37,7 @@ export const STANDARDS = 'https://felipeharker.org/standards/';
 export const siteLinkHref = (site) => (site.url === SITE.url ? '/' : site.url);
 
 /**
- * The file a URL path is served from, or null. Like Render: the path as a
+ * The file a URL path is served from, or null. Like the host: the path as a
  * file, then with .html, then as a folder's index.html.
  */
 export function resolveUrl(root, urlPath) {
