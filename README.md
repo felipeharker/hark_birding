@@ -153,12 +153,21 @@ them from its next build after `hark_web` deploys.
 
 ## Deploying
 
-A Render static site, `hark-birding`, deployed from `main` on every push:
-build command `cd web && npm ci && npm run build`, publish directory
-`web/out`, `NODE_VERSION=22`. The settings are recorded in
-[`render.yaml`](render.yaml).
+Cloudflare publishes `web/out/`, the export, from `main`: the Worker
+`hark-birding`, static files with no script, set up in
+[`wrangler.jsonc`](wrangler.jsonc). On every push Workers Builds runs what
+the Check workflow runs — `npm ci`, the build and the lint in `web/`, then
+`node tools/check.mjs` — and deploys with `npx wrangler deploy` only if all
+of it passes. A page answers at its address without `.html`, as the export
+links it, and a path that is not there gets `404.html`.
 
-Its address is birds.felipeharker.org, the service's custom domain: a
-Porkbun CNAME to hark-birding.onrender.com, an address Render no longer
-serves (Render Subdomain: Disabled), so the site has one address. The old address, felipeharker.org/birds/, redirects
-here, path and all, from `hark-site`, the portfolio's Render service.
+The report's address, birds.felipeharker.org, is the Worker's custom domain, set in
+[`wrangler.jsonc`](wrangler.jsonc): the deploy attaches it and keeps its DNS record. The Worker's
+workers.dev and preview addresses are off, so the report has one address. The old address, felipeharker.org/birds/, redirects
+here, path and all, from the portfolio (`hark_web`, its `_redirects`).
+
+The report was on Render until 2026-12-22. The Render static site `hark-birding`
+is still there, recorded in [`render.yaml`](render.yaml), and still builds from `main`, but no
+visitor reaches it: the name points at Cloudflare, and the service's
+onrender.com address is off.
+`render.yaml` goes when the service is removed.
