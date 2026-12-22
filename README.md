@@ -153,6 +153,19 @@ them from its next build after `hark_web` deploys.
 
 ## Deploying
 
+Cloudflare publishes `web/out/`, the export, from `main`: the Worker
+`hark-birding`, static files with no script, set up in
+[`wrangler.jsonc`](wrangler.jsonc). On every push Workers Builds runs what
+the Check workflow runs — `npm ci`, the build and the lint in `web/`, then
+`node tools/check.mjs` — and deploys with `npx wrangler deploy` only if all
+of it passes. A page answers at its address without `.html`, as the export
+links it, and a path that is not there gets `404.html`.
+
+The site is moving from Render. Until birds.felipeharker.org is pointed at
+the Worker, Render still builds the report and answers at that address, as
+the rest of this section describes; `render.yaml` goes when the Render
+service does.
+
 A Render static site, `hark-birding`, deployed from `main` on every push:
 build command `cd web && npm ci && npm run build`, publish directory
 `web/out`, `NODE_VERSION=22`. The settings are recorded in

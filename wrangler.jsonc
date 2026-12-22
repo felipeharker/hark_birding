@@ -1,0 +1,17 @@
+// The Cloudflare Worker for the birding report: web/out/, the Next.js
+// export, served as static files with no Worker script. Workers Builds
+// deploys it from this repository's main branch on every push: it builds,
+// lints and checks the report as the Check workflow does, and only if all
+// of that passes runs `npx wrangler deploy`, which reads this file.
+{
+  "name": "hark-birding",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./web/out",
+    // The export writes a page as a file with .html and links it without:
+    // /checklist/S1 answers with checklist/S1.html, the address with .html
+    // redirects there, and a path that is not there gets 404.html.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -40,3 +40,5 @@ web/src/app/hark.css
 # Personal trip-planning notes and third-party field guides: kept on disk,
 # not published in a public repository.
 notebook/
+# Wrangler's local state (wrangler dev)
+.wrangler/
