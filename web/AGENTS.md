@@ -9,7 +9,7 @@ app.
 Next.js App Router, exported statically (`output: 'export'`) with
 served at the root of its own site. No server, no database, no CSS framework. Content comes
 from files at build time — see the table in [`../README.md`](../README.md).
-Render publishes `out/`.
+Cloudflare publishes `out/` (`../wrangler.jsonc`).
 
 ## Rules
 

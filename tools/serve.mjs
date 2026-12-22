@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Serves this site locally, the way Render serves it.
+ * Serves this site locally, the way the host serves it.
  *
  *   node tools/serve.mjs              http://localhost:8000/
  *   node tools/serve.mjs --port 8002
@@ -33,7 +33,7 @@ createServer((req, res) => {
   const urlPath = new URL(req.url, 'http://localhost').pathname;
   const file = resolveUrl(DIR, urlPath);
   // A folder's index reached without the trailing slash: redirect, so the
-  // page's relative links resolve against the folder, as they do on Render.
+  // page's relative links resolve against the folder, as they do on the host.
   if (file && file.endsWith('index.html') && !urlPath.endsWith('/') && !urlPath.endsWith('.html')) {
     res.writeHead(301, { Location: `${urlPath}/` });
     return res.end();

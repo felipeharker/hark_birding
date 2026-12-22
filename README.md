@@ -20,7 +20,7 @@ One of four sites built to the same standard, each in its own repository:
 
 - **`web/`** — the app: Next.js, exported as fully static HTML. There is no
   server and no database; every page is pre-rendered at build time into
-  `web/out/`, which Render publishes.
+  `web/out/`, which Cloudflare publishes.
 - **`observation-data/`** — the eBird CSV exports that power the site
   (`ebird-data-latest.csv`, `ebird-media-latest.csv`), and earlier exports in
   `archive/`.
@@ -30,7 +30,7 @@ One of four sites built to the same standard, each in its own repository:
   reference material, not used by the site. The folder stays on disk and out
   of the repository: the notes are personal, the guides third-party.
 - **`tools/`** — `check.mjs` checks the built pages against the standard;
-  `serve.mjs` serves the build as Render will; `site.mjs` holds this site's
+  `serve.mjs` serves the build locally; `site.mjs` holds this site's
   address and its running head's links.
 
 [`user_guide.md`](user_guide.md) is the non-developer's guide to editing every
@@ -66,7 +66,7 @@ Then, from the repository root:
 
 ```bash
 node tools/check.mjs      # every built page against the standard
-node tools/serve.mjs      # web/out/ at http://localhost:8000/, as Render serves it
+node tools/serve.mjs      # web/out/ at http://localhost:8000/
 ```
 
 ## Updating data
@@ -76,7 +76,7 @@ node tools/serve.mjs      # web/out/ at http://localhost:8000/, as Render serves
    `ebird-media-latest.csv` to `archive/` if you want to keep them, then put
    the new exports in their place, keeping the names.
 3. `npm run build` in `web/`, then look at it with `node tools/serve.mjs`.
-4. Commit and push. Render rebuilds the site — the map, the location index,
+4. Commit and push. Cloudflare rebuilds the site — the map, the location index,
    the species tables, and one generated page per checklist.
 
 The exports are published exactly as eBird writes them — every location
@@ -166,8 +166,5 @@ The report's address, birds.felipeharker.org, is the Worker's custom domain, set
 workers.dev and preview addresses are off, so the report has one address. The old address, felipeharker.org/birds/, redirects
 here, path and all, from the portfolio (`hark_web`, its `_redirects`).
 
-The report was on Render until 2026-12-22. The Render static site `hark-birding`
-is still there, recorded in [`render.yaml`](render.yaml), and still builds from `main`, but no
-visitor reaches it: the name points at Cloudflare, and the service's
-onrender.com address is off.
-`render.yaml` goes when the service is removed.
+The report was on Render until 2026-12-22. Its Render static site, `hark-birding`, was
+removed that day, and `render.yaml` with it.

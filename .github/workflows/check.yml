@@ -1,7 +1,6 @@
-# Builds and checks the report on every push and pull request: the same
-# build Render runs, the lint, then tools/check.mjs against web/out. Render
-# deploys a push to main only once this passes (Auto-Deploy: After CI Checks
-# Pass).
+# Builds and checks the report on every push and pull request: the build,
+# the lint, then tools/check.mjs against web/out. Cloudflare runs the same
+# three in its own build and deploys a push to main only if they pass.
 name: Check
 
 on:

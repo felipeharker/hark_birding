@@ -11,9 +11,8 @@ decision log and the roadmap for all four live in
 
 1. **`main` is live.** Cloudflare builds every push to `main`: it builds,
    lints and checks the report, and deploys only if all of that passes
-   (`wrangler.jsonc`). Render builds and deploys it too, until its service
-   is removed. Work on a branch; push or merge to `main` only when the user
-   asks. Never change Cloudflare or Render settings unless asked.
+   (`wrangler.jsonc`). Work on a branch; push or merge to `main` only when
+   the user asks. Never change Cloudflare settings unless asked.
 2. **The repository is public.** Every file here can be read by anyone, not
    only what is served. No secrets, no `.env`, no private notes; `notebook/`
    stays on disk, out of git.
